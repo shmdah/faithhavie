@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAITHHAVIE | Premium Car Sales</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-red': '#cc0000',     /* FAITHHAVIE Red Accent */
+                        'card-gray': '#F3F4F6',
+                        'card-red-light': '#ffeeee', /* Soft red background for variety */
+                        'dark-bg': '#111111',
+                        'whatsapp-green': '#25D366',
+                    },
+                    fontFamily: {
+                        'sans': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'heading': ['"Outfit"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'floating': '0 20px 40px -10px rgba(0,0,0,0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #ffffff; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Smooth image hover effects */
+        .car-card-img { transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .group:hover .car-card-img { transform: scale(1.05) translateX(5px); }
+
+        /* Modal animation */
+        .modal-content-enter { animation: fadeInUp 0.4s ease-out forwards; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Page transition */
+        .page-enter { animation: pageFadeIn 0.4s ease-out forwards; }
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-black antialiased selection:bg-brand-red selection:text-white font-sans">
+
+    <div id="welcome-screen" class="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center">
+        <div class="welcome-text font-heading text-3xl md:text-5xl font-extrabold text-brand-red opacity-0 tracking-widest uppercase">
+            FAITHHAVIE
+        </div>
+    </div>
+
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300 bg-white border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 md:h-20">
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="navigateTo('home', event)">
+                    <span class="font-heading text-xl md:text-2xl font-black tracking-tight text-brand-red uppercase">FAITHHAVIE</span>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-center space-x-8">
+                        <a href="#" onclick="navigateTo('home', event)" class="nav-link text-sm font-semibold text-gray-900 hover:text-brand-red transition-colors" data-target="home">Home</a>
+                        <a href="#" onclick="navigateTo('category', event)" class="nav-link text-sm font-semibold text-gray-500 hover:text-brand-red transition-colors" data-target="category">Category</a>
+                        <a href="#" onclick="navigateTo('fleet', event)" class="nav-link text-sm font-semibold text-gray-500 hover:text-brand-red transition-colors" data-target="fleet">Fleet</a>
+                        <a href="#" onclick="openContactModal(); if(event) event.preventDefault();" class="text-sm font-semibold text-gray-500 hover:text-brand-red transition-colors">Contact</a>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center gap-4">
+                    <button onclick="openInventoryModal()" class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center hover:bg-gray-100 hover:text-brand-red transition-colors">
+                        <i class="fas fa-search text-gray-600 text-sm hover:text-brand-red"></i>
+                    </button>
+                    <button onclick="openContactModal()" class="w-10 h-10 rounded-full bg-dark-bg flex items-center justify-center hover:bg-brand-red transition-colors shadow-lg">
+                        <i class="fas fa-user text-white text-sm"></i>
+                    </button>
+                </div>
+
+                <div class="-mr-2 flex md:hidden">
+                    <button onclick="toggleMobileMenu()" id="mobile-menu-button" class="text-black p-2 text-2xl">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-100 absolute w-full left-0 top-14 shadow-xl">
+            <div class="px-6 py-4 space-y-3 flex flex-col">
+                <a href="#" onclick="toggleMobileMenu(); navigateTo('home', event)" class="nav-link text-sm font-bold text-gray-900 py-2" data-target="home">Home</a>
+                <a href="#" onclick="toggleMobileMenu(); navigateTo('category', event)" class="nav-link text-sm font-bold text-gray-500 py-2" data-target="category">Category</a>
+                <a href="#" onclick="toggleMobileMenu(); navigateTo('fleet', event)" class="nav-link text-sm font-bold text-gray-500 py-2" data-target="fleet">Fleet</a>
+                <button onclick="handleMobileContactClick()" class="text-left text-sm font-bold text-gray-500 py-2">Contact</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 pt-14 md:pt-20">
+        
+        <div class="app-page page-home block">
+            <section class="relative bg-dark-bg w-full min-h-[55vh] md:min-h-[75vh] flex flex-col items-center justify-center pt-8 pb-20 md:pb-32 px-4">
+                <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-white/5 blur-[120px] rounded-full"></div>
+                </div>
+
+                <div class="relative z-10 w-full max-w-6xl mx-auto flex flex-col items-center">
+                    <img src="images/LC300/LC300.png" alt="Hero Car LC300" class="w-full max-w-4xl object-contain drop-shadow-2xl hero-anim opacity-0 -mt-10 md:-mt-16">
+                    
+                    <div class="w-full flex flex-col md:flex-row justify-between items-center md:items-end mt-4 md:mt-8 hero-anim opacity-0">
+                        <h1 class="font-heading text-3xl sm:text-4xl md:text-7xl font-bold text-white leading-tight text-center md:text-left w-full md:w-auto">
+                            Premium car<br>sales & imports
+                        </h1>
+                        <p class="text-gray-400 text-[10px] md:text-sm max-w-[250px] md:max-w-xs mt-3 md:mt-0 leading-relaxed font-medium text-center md:text-left mx-auto md:mx-0">
+                        We don't just sell cars. We provide premium experiences with no hassle. Visit our showroom today.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="relative z-20 w-[95%] max-w-5xl mx-auto -mt-14 md:-mt-24 hero-anim opacity-0">
+                <div class="bg-white rounded-[0.75rem] md:rounded-2xl shadow-floating p-1 md:p-2 flex flex-col md:flex-row items-center border border-gray-100">
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 w-full gap-1 p-1">
+                        <div class="p-1.5 md:p-3 bg-gray-50 rounded-md md:rounded-xl relative">
+                            <p class="text-[8px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-0.5">Brand</p>
+                            <select id="hero-brand" class="w-full bg-transparent text-[10px] md:text-sm font-bold text-gray-900 focus:outline-none appearance-none cursor-pointer relative z-10">
+                                <option value="">All Brands</option>
+                                </select>
+                            <i class="fas fa-chevron-down absolute right-2 md:right-4 top-[55%] text-[8px] md:text-[10px] text-gray-400 pointer-events-none"></i>
+                        </div>
+                        <div class="p-1.5 md:p-3 bg-gray-50 rounded-md md:rounded-xl">
+                            <p class="text-[8px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-0.5">Model</p>
+                            <input type="text" id="hero-search" placeholder="E.g. LC300, Prado..." class="w-full bg-transparent text-[10px] md:text-sm font-bold text-gray-900 placeholder-gray-400 focus:outline-none">
+                        </div>
+                        <div class="p-1.5 md:p-3 bg-gray-50 rounded-md md:rounded-xl hidden sm:block">
+                            <p class="text-[8px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-0.5">Status</p>
+                            <p class="text-[10px] md:text-sm font-bold text-gray-900">Available</p>
+                        </div>
+                    </div>
+                    <button onclick="triggerHeroSearch()" class="w-[95%] md:w-auto h-full min-h-[36px] md:min-h-[60px] px-6 md:px-10 bg-brand-red hover:bg-red-700 text-white text-[10px] md:text-sm font-bold rounded-md md:rounded-xl transition-colors shadow-lg shadow-brand-red/30 mx-auto md:mx-0 mb-1 md:mb-0">
+                        Search
+                    </button>
+                </div>
+            </div>
+
+            <section id="category" class="pt-12 md:pt-24 pb-8 md:pb-16 px-4 md:px-8 max-w-7xl mx-auto">
+                <h2 class="font-heading text-xl md:text-4xl font-extrabold text-gray-900 mb-4 md:mb-10 text-center md:text-left">Vehicle Categories</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-6">
+                    <div class="relative rounded-xl md:rounded-3xl overflow-hidden aspect-[3/4] group cursor-pointer bg-gray-100" onclick="document.getElementById('hero-brand').value='Toyota'; triggerHeroSearch();">
+                        <img src="images/LC300/LC300 (1).jpg" alt="SUVs" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent"></div>
+                        <div class="absolute top-3 left-3 md:top-6 md:left-6">
+                            <h3 class="text-white font-heading font-bold text-sm md:text-2xl leading-tight">Premium<br>SUVs</h3>
+                        </div>
+                        <div class="absolute bottom-3 right-3 md:bottom-6 md:right-6 w-5 h-5 md:w-8 md:h-8 rounded-full bg-brand-red text-white flex items-center justify-center shadow-lg">
+                            <i class="fas fa-arrow-right text-[8px] md:text-xs transform -rotate-45"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="relative rounded-xl md:rounded-3xl overflow-hidden aspect-[3/4] group cursor-pointer bg-gray-100" onclick="document.getElementById('hero-search').value='Prado'; triggerHeroSearch();">
+                        <img src="images/PRADO VXL/PRADOVXL (1).jpg" alt="Off-Road" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent"></div>
+                        <div class="absolute top-3 left-3 md:top-6 md:left-6">
+                            <h3 class="text-white font-heading font-bold text-sm md:text-2xl leading-tight">Off-Road</h3>
+                        </div>
+                        <div class="absolute bottom-3 right-3 md:bottom-6 md:right-6 w-5 h-5 md:w-8 md:h-8 rounded-full bg-white text-black flex items-center justify-center shadow-lg">
+                            <i class="fas fa-arrow-right text-[8px] md:text-xs transform -rotate-45"></i>
+                        </div>
+                    </div>
+
+                    <div class="relative rounded-xl md:rounded-3xl overflow-hidden aspect-[3/4] group cursor-pointer bg-gray-100" onclick="document.getElementById('hero-search').value='Harrier'; triggerHeroSearch();">
+                        <img src="images/HARRIER 2019/H2019 (1).jpg" alt="Luxury" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent"></div>
+                        <div class="absolute top-3 left-3 md:top-6 md:left-6">
+                            <h3 class="text-white font-heading font-bold text-sm md:text-2xl leading-tight">Luxury</h3>
+                        </div>
+                        <div class="absolute bottom-3 right-3 md:bottom-6 md:right-6 w-5 h-5 md:w-8 md:h-8 rounded-full bg-white text-black flex items-center justify-center shadow-lg">
+                            <i class="fas fa-arrow-right text-[8px] md:text-xs transform -rotate-45"></i>
+                        </div>
+                    </div>
+
+                    <div class="relative rounded-xl md:rounded-3xl overflow-hidden aspect-[3/4] group cursor-pointer bg-gray-100" onclick="navigateTo('fleet', event)">
+                        <img src="images/LC300/LC300 (2).jpg" alt="All Vehicles" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent"></div>
+                        <div class="absolute top-3 left-3 md:top-6 md:left-6">
+                            <h3 class="text-white font-heading font-bold text-sm md:text-2xl leading-tight">View<br>All</h3>
+                        </div>
+                        <div class="absolute bottom-3 right-3 md:bottom-6 md:right-6 w-5 h-5 md:w-8 md:h-8 rounded-full bg-white text-black flex items-center justify-center shadow-lg">
+                            <i class="fas fa-arrow-right text-[8px] md:text-xs transform -rotate-45"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="fleet" class="py-8 md:py-16 px-4 md:px-8 max-w-7xl mx-auto">
+                <div class="flex justify-between items-center mb-6 md:mb-10">
+                    <h2 class="font-heading text-xl md:text-4xl font-extrabold text-gray-900">Featured Vehicles</h2>
+                    
+                    <div class="flex items-center gap-2 md:gap-3">
+                        <button onclick="toggleCurrency()" class="currency-toggle-btn text-[9px] md:text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-1.5 md:px-4 md:py-2.5 rounded-full hover:bg-gray-200 transition-colors flex items-center shadow-sm border border-gray-200">
+                            <i class="fas fa-exchange-alt mr-1.5 text-brand-red"></i> KSH
+                        </button>
+                        <button onclick="document.getElementById('car-search').value=''; document.getElementById('car-brand-filter').value=''; applyFilters(); openInventoryModal();" class="text-[10px] md:text-sm font-bold text-brand-red bg-red-50 px-3 py-1.5 md:px-5 md:py-2.5 rounded-full hover:bg-red-100 transition-colors hidden sm:flex items-center border border-red-100">
+                            View all <i class="fas fa-arrow-right ml-1.5 text-[10px] md:text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6" id="home-car-grid">
+                    </div>
+                
+                <button onclick="document.getElementById('car-search').value=''; document.getElementById('car-brand-filter').value=''; applyFilters(); openInventoryModal();" class="w-full mt-4 text-[10px] md:text-sm font-bold text-brand-red bg-red-50 px-4 py-2.5 rounded-lg hover:bg-red-100 transition-colors sm:hidden border border-red-100">
+                    View entire fleet
+                </button>
+            </section>
+
+            <section class="bg-dark-bg text-white py-8 md:py-12 px-4 md:px-6 mt-4 md:mt-10">
+                <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+                    <div class="flex flex-col md:flex-row items-center gap-2 md:gap-4 text-center md:text-left">
+                        <i class="fas fa-car text-lg md:text-2xl text-gray-400"></i>
+                        <p class="text-[9px] md:text-xs font-semibold text-gray-300 leading-tight">Premium<br>Imports</p>
+                    </div>
+                    <div class="flex flex-col md:flex-row items-center gap-2 md:gap-4 text-center md:text-left">
+                        <i class="fas fa-gem text-lg md:text-2xl text-gray-400"></i>
+                        <p class="text-[9px] md:text-xs font-semibold text-gray-300 leading-tight">High-end<br>Inventory</p>
+                    </div>
+                    <div class="flex flex-col md:flex-row items-center gap-2 md:gap-4 text-center md:text-left p-2.5 md:p-4 bg-white/5 rounded-xl md:rounded-2xl">
+                        <i class="fas fa-shield-alt text-lg md:text-2xl text-brand-red"></i>
+                        <p class="text-[9px] md:text-xs font-semibold text-gray-300 leading-tight">Trusted<br>Dealership</p>
+                    </div>
+                    <div class="flex flex-col md:flex-row items-center gap-2 md:gap-4 text-center md:text-left">
+                        <i class="fas fa-file-invoice-dollar text-lg md:text-2xl text-gray-400"></i>
+                        <p class="text-[9px] md:text-xs font-semibold text-gray-300 leading-tight">No hidden<br>fees</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-dark-bg py-12 md:py-20 px-4 md:px-6 overflow-hidden relative">
+                <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between relative z-10">
+                    <div class="w-full md:w-1/2 text-center md:text-left">
+                        <h2 class="font-heading text-2xl sm:text-3xl md:text-6xl font-bold text-white leading-tight mb-4 md:mb-8">
+                            Purchase premium<br>with absolute ease
+                        </h2>
+                        <button onclick="openContactModal()" class="px-5 md:px-8 py-2.5 md:py-3.5 bg-brand-red hover:bg-red-700 text-white text-[10px] md:text-sm font-bold rounded-full transition-colors shadow-lg shadow-brand-red/30">
+                            Contact Us
+                        </button>
+                    </div>
+                    <div class="w-full md:w-1/2 mt-8 md:mt-0 relative">
+                        <img src="images/HARRIER 2019/H2019.png" alt="Promo Car" class="w-full max-w-sm md:max-w-lg mx-auto object-contain relative z-10 transform scale-105 md:scale-110 md:translate-x-10">
+                        <div class="absolute -top-4 -right-2 md:top-0 md:right-0 bg-brand-red p-3 md:p-6 rounded-xl md:rounded-2xl shadow-xl z-20 transform rotate-3">
+                            <p class="text-lg md:text-3xl font-black text-white leading-none">VIP</p>
+                            <p class="text-white/80 text-[8px] md:text-sm font-medium mt-0.5 md:mt-1">Service for<br>all clients</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="absolute bottom-0 left-0 w-full h-16 md:h-32 bg-white translate-y-8 md:translate-y-16 rounded-t-[30px] md:rounded-t-[50px] opacity-10 blur-xl md:blur-2xl"></div>
+            </section>
+        </div>
+
+        <div class="app-page page-category hidden min-h-[60vh]">
+            <section id="category-page" class="pt-10 md:pt-24 pb-12 md:pb-16 px-4 md:px-8 max-w-7xl mx-auto">
+                <h2 class="font-heading text-2xl md:text-4xl font-extrabold text-gray-900 mb-6 md:mb-10 text-center md:text-left">Vehicle Categories</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
+                    <div class="relative rounded-xl md:rounded-3xl overflow-hidden aspect-[3/4] group cursor-pointer bg-gray-100" onclick="document.getElementById('hero-brand').value='Toyota'; triggerHeroSearch();">
+                        <img src="images/LC300/LC300 (1).jpg" alt="SUVs" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent"></div>
+                        <div class="absolute top-3 left-3 md:top-6 md:left-6">
+                            <h3 class="text-white font-heading font-bold text-sm md:text-2xl leading-tight">Premium<br>SUVs</h3>
+                        </div>
+                        <div class="absolute bottom-3 right-3 md:bottom-6 md:right-6 w-5 h-5 md:w-8 md:h-8 rounded-full bg-brand-red text-white flex items-center justify-center shadow-lg">
+                            <i class="fas fa-arrow-right text-[8px] md:text-xs transform -rotate-45"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="relative rounded-xl md:rounded-3xl overflow-hidden aspect-[3/4] group cursor-pointer bg-gray-100" onclick="document.getElementById('hero-search').value='Prado'; triggerHeroSearch();">
+                        <img src="images/PRADO VXL/PRADOVXL (1).jpg" alt="Off-Road" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent"></div>
+                        <div class="absolute top-3 left-3 md:top-6 md:left-6">
+                            <h3 class="text-white font-heading font-bold text-sm md:text-2xl leading-tight">Off-Road</h3>
+                        </div>
+                        <div class="absolute bottom-3 right-3 md:bottom-6 md:right-6 w-5 h-5 md:w-8 md:h-8 rounded-full bg-white text-black flex items-center justify-center shadow-lg">
+                            <i class="fas fa-arrow-right text-[8px] md:text-xs transform -rotate-45"></i>
+                        </div>
+                    </div>
+
+                    <div class="relative rounded-xl md:rounded-3xl overflow-hidden aspect-[3/4] group cursor-pointer bg-gray-100" onclick="document.getElementById('hero-search').value='Harrier'; triggerHeroSearch();">
+                        <img src="images/HARRIER 2019/H2019 (1).jpg" alt="Luxury" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent"></div>
+                        <div class="absolute top-3 left-3 md:top-6 md:left-6">
+                            <h3 class="text-white font-heading font-bold text-sm md:text-2xl leading-tight">Luxury</h3>
+                        </div>
+                        <div class="absolute bottom-3 right-3 md:bottom-6 md:right-6 w-5 h-5 md:w-8 md:h-8 rounded-full bg-white text-black flex items-center justify-center shadow-lg">
+                            <i class="fas fa-arrow-right text-[8px] md:text-xs transform -rotate-45"></i>
+                        </div>
+                    </div>
+
+                    <div class="relative rounded-xl md:rounded-3xl overflow-hidden aspect-[3/4] group cursor-pointer bg-gray-100" onclick="navigateTo('fleet', event)">
+                        <img src="images/LC300/LC300 (2).jpg" alt="All Vehicles" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent"></div>
+                        <div class="absolute top-3 left-3 md:top-6 md:left-6">
+                            <h3 class="text-white font-heading font-bold text-sm md:text-2xl leading-tight">View<br>All</h3>
+                        </div>
+                        <div class="absolute bottom-3 right-3 md:bottom-6 md:right-6 w-5 h-5 md:w-8 md:h-8 rounded-full bg-white text-black flex items-center justify-center shadow-lg">
+                            <i class="fas fa-arrow-right text-[8px] md:text-xs transform -rotate-45"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="app-page page-fleet hidden min-h-[60vh]">
+            <section id="fleet-page" class="py-10 md:py-16 px-4 md:px-8 max-w-7xl mx-auto">
+                <div class="flex justify-between items-center mb-6 md:mb-10">
+                    <h2 class="font-heading text-2xl md:text-4xl font-extrabold text-gray-900">All Vehicles</h2>
+                    
+                    <div class="flex items-center gap-2 md:gap-3">
+                        <button onclick="toggleCurrency()" class="currency-toggle-btn text-[9px] md:text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-1.5 md:px-4 md:py-2.5 rounded-full hover:bg-gray-200 transition-colors flex items-center shadow-sm border border-gray-200">
+                            <i class="fas fa-exchange-alt mr-1.5 text-brand-red"></i> KSH
+                        </button>
+                        <button onclick="document.getElementById('car-search').value=''; document.getElementById('car-brand-filter').value=''; applyFilters(); openInventoryModal();" class="text-[10px] md:text-sm font-bold text-brand-red bg-red-50 px-3 py-1.5 md:px-5 md:py-2.5 rounded-full hover:bg-red-100 transition-colors hidden sm:flex items-center border border-red-100">
+                            Search <i class="fas fa-search ml-1.5 text-[10px] md:text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6" id="full-fleet-grid">
+                    </div>
+            </section>
+        </div>
+
+        <footer class="bg-white pt-10 md:pt-20 pb-6 md:pb-10 px-4 md:px-6 border-t border-gray-100">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-end gap-6 md:gap-10">
+                <div class="w-full md:w-1/3 text-center md:text-left">
+                    <span class="font-heading text-xl md:text-3xl font-black tracking-tight text-brand-red mb-3 md:mb-6 block uppercase">FAITHHAVIE</span>
+                    <p class="text-[10px] md:text-xs font-bold text-gray-900 mb-2 md:mb-3">Subscribe to newsletter</p>
+                    <div class="flex items-center bg-gray-50 rounded-full p-1 border border-gray-200 w-full max-w-[250px] md:max-w-sm mx-auto md:mx-0">
+                        <input type="email" placeholder="Email..." class="bg-transparent px-3 md:px-4 py-1.5 md:py-2 w-full text-[10px] md:text-sm outline-none focus:outline-none">
+                        <button class="w-6 h-6 md:w-8 md:h-8 rounded-full bg-gray-400 text-white flex items-center justify-center hover:bg-brand-red transition-colors shrink-0">
+                            <i class="fas fa-arrow-right text-[8px] md:text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-2/3 flex flex-row justify-center md:justify-end gap-x-8 md:gap-x-12 gap-y-6 text-left">
+                    <div>
+                        <p class="text-[10px] md:text-sm font-bold text-gray-900 mb-2 md:mb-4">Company</p>
+                        <ul class="space-y-1.5 md:space-y-3 text-[9px] md:text-xs font-medium text-gray-500">
+                            <li><a href="#" onclick="navigateTo('home', event)" class="hover:text-brand-red">Home</a></li>
+                            <li><a href="#" onclick="navigateTo('fleet', event)" class="hover:text-brand-red">Fleet</a></li>
+                            <li><a href="#" onclick="openContactModal()" class="hover:text-brand-red">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto mt-8 md:mt-16 pt-4 md:pt-8 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-3 text-center md:text-left">
+                <p class="text-[8px] md:text-[10px] font-semibold text-gray-400">© 2026 FAITHHAVIE. All rights reserved.</p>
+                <div class="flex gap-3 md:gap-6 text-[8px] md:text-[10px] font-semibold text-gray-400">
+                    <a href="#" class="hover:text-gray-900">Terms</a>
+                    <a href="#" class="hover:text-gray-900">Privacy policy</a>
+                </div>
+                <div class="flex gap-2 md:gap-4">
+                    <a href="https://wa.me/254729861689" target="_blank" class="w-6 h-6 md:w-8 md:h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-600 hover:bg-whatsapp-green hover:text-white transition-colors"><i class="fab fa-whatsapp text-[10px] md:text-xs"></i></a>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <div id="inventory-overlay" class="fixed inset-0 z-[100] hidden bg-white overflow-y-auto" aria-labelledby="inventory-modal-title" role="dialog" aria-modal="true">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-10">
+            <button onclick="closeInventoryModal()" class="flex items-center gap-1.5 md:gap-2 text-[10px] md:text-sm font-bold text-gray-600 hover:text-brand-red transition-colors px-3 py-1.5 md:px-4 md:py-2 bg-gray-50 rounded-lg md:rounded-xl hover:bg-gray-100 w-fit">
+                <i class="fas fa-arrow-left"></i> Go Back
+            </button>
+
+            <div class="flex flex-col md:flex-row md:items-end justify-between mt-6 md:mt-10 mb-4 md:mb-8 gap-4">
+                <h2 class="font-heading text-2xl md:text-5xl font-extrabold text-gray-900">Search Fleet</h2>
+                <button onclick="toggleCurrency()" class="currency-toggle-btn text-[9px] md:text-xs font-bold text-gray-700 bg-gray-50 px-3 py-1.5 md:px-4 md:py-2.5 rounded-full hover:bg-gray-100 transition-colors flex items-center shadow-sm w-fit border border-gray-100">
+                    <i class="fas fa-exchange-alt mr-1.5 text-brand-red"></i> KSH
+                </button>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-2 md:gap-4 mb-6 md:mb-10 bg-gray-50 p-2 md:p-4 rounded-xl md:rounded-2xl border border-gray-100">
+                <div class="relative flex-grow flex items-center bg-white rounded-lg md:rounded-xl shadow-sm px-3 md:px-4">
+                    <i class="fas fa-search text-gray-400 text-[10px] md:text-sm"></i>
+                    <input type="text" id="car-search" placeholder="Search models..." class="w-full bg-transparent text-[10px] md:text-sm font-bold text-gray-900 placeholder-gray-400 py-2 md:py-4 pl-2 md:pl-3 focus:outline-none">
+                </div>
+                <div class="relative w-full md:w-64 bg-white rounded-lg md:rounded-xl shadow-sm px-3 md:px-4">
+                    <select id="car-brand-filter" class="w-full h-full bg-transparent text-[10px] md:text-sm font-bold text-gray-900 focus:outline-none py-2.5 md:py-4 appearance-none cursor-pointer" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%236b7280%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.4-5.4-13z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0 center; background-size: 0.5em auto;">
+                        <option value="">All Brands</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="car-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+                </div>
+        </div>
+    </div>
+
+    <div id="contact-overlay" class="fixed inset-0 z-[100] hidden" aria-labelledby="contact-modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-dark-bg/40 backdrop-blur-sm transition-opacity" onclick="closeContactModal()"></div>
+        <div class="fixed inset-0 z-10 overflow-y-auto flex min-h-full items-center justify-center p-4">
+            <div class="relative bg-white rounded-[1.5rem] md:rounded-3xl shadow-2xl w-[92%] sm:w-full max-w-lg p-5 md:p-12 pt-12 md:pt-16 text-center mx-auto">
+                <div class="absolute top-3 left-3 md:top-6 md:left-6">
+                    <button onclick="closeContactModal()" class="flex items-center gap-1.5 md:gap-2 text-[10px] md:text-sm font-bold text-gray-600 hover:text-brand-red transition-colors px-2 py-1 rounded-lg hover:bg-gray-50">
+                        <i class="fas fa-arrow-left"></i> Go Back
+                    </button>
+                </div>
+                
+                <h2 id="contact-modal-title" class="font-heading text-xl md:text-3xl font-extrabold text-gray-900 mb-1 md:mb-2 mt-4 md:mt-0">Get In Touch</h2>
+                <p class="text-[10px] md:text-sm font-semibold text-gray-500 mb-5 md:mb-8">We are ready to assist you.</p>
+                
+                <div class="space-y-3 md:space-y-4 text-left">
+                    <div class="bg-gray-50 p-3.5 md:p-6 rounded-xl md:rounded-2xl border border-gray-100">
+                        <p class="text-[9px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-0.5 md:mb-2">Request Number</p>
+                        <a href="tel:0729861689" class="text-brand-red font-bold text-[10px] md:text-sm hover:underline">0729861689</a>
+                    </div>
+                </div>
+
+                <a href="https://wa.me/254729861689" target="_blank" class="mt-5 md:mt-8 w-full bg-whatsapp-green hover:bg-[#20bd5a] text-white py-3 md:py-4 rounded-full font-bold text-[10px] md:text-sm transition-colors flex items-center justify-center gap-2 shadow-lg shadow-green-500/20">
+                    <i class="fab fa-whatsapp text-sm md:text-lg"></i> Chat on WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="carModal" class="fixed inset-0 z-[100] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-dark-bg/60 backdrop-blur-md transition-opacity" onclick="closeModal()"></div>
+        <div class="fixed inset-0 z-10 overflow-y-auto flex min-h-full items-center justify-center p-2 md:p-8">
+            <div id="car-modal-content" class="relative bg-white rounded-xl md:rounded-[2rem] shadow-2xl w-[95%] md:w-full max-w-5xl flex flex-col overflow-hidden max-h-[90vh] md:max-h-[65vh] mx-auto">
+                
+                <div class="flex items-center justify-between p-2.5 md:p-6 border-b border-gray-100 flex-shrink-0">
+                    <button onclick="closeModal()" class="flex items-center gap-1.5 md:gap-2 text-[10px] md:text-sm font-bold text-gray-600 hover:text-brand-red transition-colors px-2 py-1.5 rounded-lg hover:bg-gray-50">
+                        <i class="fas fa-arrow-left"></i> Go Back
+                    </button>
+                    <button onclick="toggleCurrency()" class="currency-toggle-btn text-[9px] md:text-xs font-bold text-gray-700 bg-gray-50 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full hover:bg-gray-100 transition-colors flex items-center border border-gray-100 shadow-sm">
+                        <i class="fas fa-exchange-alt mr-1 text-brand-red"></i> KSH
+                    </button>
+                </div>
+
+                <div class="flex flex-col md:flex-row flex-1 overflow-y-auto no-scrollbar">
+                    <div class="w-full md:w-3/5 bg-card-gray relative flex items-center justify-center min-h-[180px] sm:min-h-[250px] md:min-h-[350px] flex-shrink-0 md:flex-shrink">
+                        <img id="modal-img" src="" alt="Car Detail" class="max-h-[85%] max-w-[90%] object-contain transition-opacity duration-300 drop-shadow-xl p-2 md:p-4">
+                        <button onclick="changeSlide(-1)" class="absolute left-2 md:left-4 w-6 h-6 md:w-10 md:h-10 bg-white rounded-full shadow-md hover:bg-gray-50 flex items-center justify-center text-gray-600"><i class="fas fa-chevron-left text-[8px] md:text-sm"></i></button>
+                        <button onclick="changeSlide(1)" class="absolute right-2 md:right-4 w-6 h-6 md:w-10 md:h-10 bg-white rounded-full shadow-md hover:bg-gray-50 flex items-center justify-center text-gray-600"><i class="fas fa-chevron-right text-[8px] md:text-sm"></i></button>
+                        
+                        <div id="thumbnail-gallery" class="absolute bottom-1 md:bottom-4 left-1/2 -translate-x-1/2 flex gap-1 md:gap-2 p-1 md:p-2 bg-white/80 backdrop-blur-md rounded-lg md:rounded-2xl shadow-sm">
+                            </div>
+                    </div>
+
+                    <div class="w-full md:w-2/5 p-3 md:p-6 flex flex-col bg-white">
+                        <div class="mb-3 md:mb-5">
+                            <h2 id="modal-title" class="font-heading text-sm md:text-2xl font-bold text-gray-900 mb-1 md:mb-2"></h2>
+                            <p class="text-[8px] md:text-xs font-bold text-gray-400 uppercase tracking-widest mb-0.5">Price</p>
+                            <p id="modal-price" class="text-base md:text-3xl font-extrabold text-brand-red"></p>
+                        </div>
+                        
+                        <p id="modal-desc" class="text-[9px] md:text-sm font-medium text-gray-500 leading-relaxed mb-4 md:mb-6"></p>
+
+                        <div class="grid grid-cols-2 gap-1.5 md:gap-4 mb-4 md:mb-6">
+                            <div class="bg-gray-50 p-2 md:p-4 rounded-lg md:rounded-xl border border-gray-100">
+                                <p class="text-[7px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wide">Year</p>
+                                <p id="spec-year" class="text-[9px] md:text-sm font-bold text-gray-900 mt-0.5 md:mt-1"></p>
+                            </div>
+                            <div class="bg-gray-50 p-2 md:p-4 rounded-lg md:rounded-xl border border-gray-100">
+                                <p class="text-[7px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wide">Mileage</p>
+                                <p id="spec-mileage" class="text-[9px] md:text-sm font-bold text-gray-900 mt-0.5 md:mt-1"></p>
+                            </div>
+                            <div class="bg-gray-50 p-2 md:p-4 rounded-lg md:rounded-xl border border-gray-100">
+                                <p class="text-[7px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wide">Trans</p>
+                                <p id="spec-trans" class="text-[9px] md:text-sm font-bold text-gray-900 mt-0.5 md:mt-1"></p>
+                            </div>
+                            <div class="bg-gray-50 p-2 md:p-4 rounded-lg md:rounded-xl border border-gray-100">
+                                <p class="text-[7px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wide">Engine</p>
+                                <p id="spec-engine" class="text-[9px] md:text-sm font-bold text-gray-900 mt-0.5 md:mt-1"></p>
+                            </div>
+                        </div>
+
+                        <div class="mb-4 md:mb-6 flex-grow">
+                            <p class="text-[8px] md:text-xs font-bold text-gray-900 uppercase tracking-widest mb-1.5 md:mb-3">Key Features</p>
+                            <ul id="modal-features" class="space-y-1 md:space-y-2 text-[9px] md:text-sm font-semibold text-gray-500"></ul>
+                        </div>
+
+                        <a id="whatsapp-btn" href="#" target="_blank" class="w-full bg-dark-bg hover:bg-brand-red text-white py-2.5 md:py-4 rounded-full font-bold text-[9px] md:text-sm transition-colors text-center shadow-lg mt-auto">
+                            Request Quote on WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Currency State
+        let isUSD = false;
+
+        function toggleCurrency() {
+            isUSD = !isUSD;
+            
+            // Update all toggle buttons text
+            const toggleBtns = document.querySelectorAll('.currency-toggle-btn');
+            toggleBtns.forEach(btn => {
+                btn.innerHTML = `<i class="fas fa-exchange-alt mr-1.5 text-brand-red"></i> ${isUSD ? 'USD' : 'KSH'}`;
+            });
+
+            // Re-render currently visible UI elements
+            renderHomeCars();
+            
+            // If search grid is open, re-render it
+            if (!document.getElementById('inventory-overlay').classList.contains('hidden')) {
+                applyFilters();
+            }
+            // If fleet page is open, re-render it
+            if (document.getElementById('full-fleet-grid') && document.getElementById('full-fleet-grid').children.length > 0) {
+                applyFilters();
+            }
+
+            // If detail modal is open, update its price
+            const modal = document.getElementById('carModal');
+            if (!modal.classList.contains('hidden')) {
+                const car = cars[currentIndex];
+                document.getElementById('modal-price').innerText = isUSD ? car.priceUsd : car.priceKsh;
+            }
+        }
+
+        // --- Mobile Menu ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.querySelector('#mobile-menu-button i');
+            menu.classList.toggle('hidden');
+            if (menu.classList.contains('hidden')) {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            }
+        }
+        function handleMobileContactClick() {
+            toggleMobileMenu();
+            setTimeout(openContactModal, 150);
+        }
+
+        function updateBodyScroll(isOpen) {
+            document.body.style.overflow = isOpen ? 'hidden' : 'auto';
+        }
+
+        // --- Navigation (SPA) ---
+        function navigateTo(pageId, event) {
+            if (event) event.preventDefault();
+            
+            // Hide all pages
+            document.querySelectorAll('.app-page').forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('block');
+            });
+            
+            // Show target page
+            document.querySelectorAll('.page-' + pageId).forEach(page => {
+                page.classList.remove('hidden');
+                page.classList.add('block');
+                
+                // Trigger reflow to restart the animation on every click
+                page.classList.remove('page-enter');
+                void page.offsetWidth; 
+                page.classList.add('page-enter');
+            });
+            
+            if(pageId === 'fleet') {
+                renderFleetPage(cars);
+            }
+            
+            // Update active state on links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.dataset.target === pageId) {
+                    link.classList.remove('text-gray-500');
+                    link.classList.add('text-gray-900');
+                } else {
+                    link.classList.remove('text-gray-900');
+                    link.classList.add('text-gray-500');
+                }
+            });
+            
+            window.scrollTo(0, 0);
+        }
+
+        // --- Modals ---
+        function openContactModal() {
+            document.getElementById('contact-overlay').classList.remove('hidden');
+            updateBodyScroll(true);
+        }
+        function closeContactModal() {
+            document.getElementById('contact-overlay').classList.add('hidden');
+            updateBodyScroll(false);
+        }
+
+        function openInventoryModal() {
+            document.getElementById('inventory-overlay').classList.remove('hidden');
+            renderSearchGrid(cars); 
+            updateBodyScroll(true);
+            window.scrollTo(0,0);
+        }
+        function closeInventoryModal() {
+            document.getElementById('inventory-overlay').classList.add('hidden');
+            updateBodyScroll(false);
+        }
+
+        // --- Car Data (FAITHHAVIE Fleet) ---
+        const cars = [
+            {
+                id: 'lc300', title: "Toyota Land Cruiser (LC300)", make: "Toyota", category: "SUV", priceKsh: "KSH 17,000,000", priceUsd: "$130,000",
+                desc: "2023 model. Iconic luxury SUV with unparalleled presence. Features handcrafted interiors, premium V6 performance, and superior tech.",
+                cardImage: "images/LC300/LC300.png", bgClass: "bg-gray-100",
+                images: ["images/LC300/LC300 (1).jpg", "images/LC300/LC300 (2).jpg", "images/LC300/LC300 (3).jpg", "images/LC300/LC300 (4).jpg", "images/LC300/LC300 (5).jpg", "images/LC300/LC300 (6).jpg", "images/LC300/LC300 (7).jpg", "images/LC300/LC300 (8).jpg", "images/LC300/LC300 (9).jpg", "images/LC300/LC300 (10).jpg"],
+                features: ["V6 Twin-Turbo", "Off-Road Capabilities", "Premium Interior"],
+                specs: { year: "2023", mileage: "0 kms", trans: "Auto", engine: "3.3L V6" }
+            },
+            {
+                id: 'harrier', title: "Toyota Harrier", make: "Toyota", category: "SUV", priceKsh: "KSH 3,400,000", priceUsd: "$26,000",
+                desc: "2019 model. Elegant sedan-like SUV with sporty performance, luxurious interiors, and advanced assistance systems. Ideal for business and leisure.",
+                cardImage: "images/HARRIER 2019/H2019.png", bgClass: "bg-card-red-light", 
+                images: ["images/HARRIER 2019/H2019 (1).jpg", "images/HARRIER 2019/H2019 (2).jpg", "images/HARRIER 2019/H2019 (3).jpg", "images/HARRIER 2019/H2019 (4).jpg", "images/HARRIER 2019/H2019 (5).jpg", "images/HARRIER 2019/H2019 (6).jpg", "images/HARRIER 2019/H2019 (7).jpg", "images/HARRIER 2019/H2019 (8).jpg", "images/HARRIER 2019/H2019 (9).jpg"],
+                features: ["Toyota Safety Sense", "Panoramic Sunroof", "Leather Seats"],
+                specs: { year: "2019", mileage: "45,000 kms", trans: "Auto", engine: "2.0L" }
+            },
+            {
+                id: 'prado', title: "Toyota Prado TX VXL", make: "Toyota", category: "SUV", priceKsh: "KSH 3,000,000", priceUsd: "$23,000",
+                desc: "2012 VXL model. Premium SUV with advanced off-road capabilities, leather interior, and cutting-edge technology.",
+                cardImage: "images/PRADO VXL/PRADOVXL.png", bgClass: "bg-gray-100",
+                images: ["images/PRADO VXL/PRADOVXL (1).jpg", "images/PRADO VXL/PRADOVXL (2).jpg", "images/PRADO VXL/PRADOVXL (3).jpg", "images/PRADO VXL/PRADOVXL (4).jpg", "images/PRADO VXL/PRADOVXL (5).jpg", "images/PRADO VXL/PRADOVXL (6).jpg", "images/PRADO VXL/PRADOVXL (7).jpg", "images/PRADO VXL/PRADOVXL (8).jpg", "images/PRADO VXL/PRADOVXL (9).jpg"],
+                features: ["4WD System", "7-Seater", "VXL Trim"],
+                specs: { year: "2012", mileage: "90,000 kms", trans: "Auto", engine: "3.0L Diesel" }
+            }
+        ];
+
+        // --- Component Generator for KENJAP Bento Box Cards ---
+        function createCardHTML(car, originalIndex) {
+            const currentPrice = isUSD ? car.priceUsd : car.priceKsh;
+            return `
+                <div class="${car.bgClass} rounded-2xl md:rounded-3xl p-4 md:p-6 flex flex-col items-center text-center group cursor-pointer border border-gray-100" onclick="openModal(${originalIndex})">
+                    <div class="w-full text-left mb-3 md:mb-4">
+                        <h3 class="font-bold text-gray-900 text-base md:text-lg leading-tight">${car.title}</h3>
+                    </div>
+                    <div class="h-32 md:h-40 w-full flex items-center justify-center mb-4 md:mb-6">
+                        <img src="${car.cardImage}" alt="${car.title}" class="max-h-full max-w-full object-contain car-card-img drop-shadow-lg">
+                    </div>
+                    <div class="w-full flex justify-between items-end mt-auto pt-3 md:pt-4 border-t border-black/5">
+                        <div class="text-left">
+                            <p class="font-bold text-gray-900 text-xs md:text-sm">${currentPrice}</p>
+                            <p class="font-semibold text-gray-400 text-[9px] md:text-[10px] mt-0.5">${car.make}</p>
+                        </div>
+                        <button class="bg-white text-gray-900 text-[10px] md:text-xs font-bold px-3 py-1.5 md:px-4 md:py-2 rounded-full shadow-sm group-hover:bg-brand-red group-hover:text-white transition-colors">
+                            Details
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Render Homepage Cards (Trend Vehicles) ---
+        function renderHomeCars() {
+            const homeGrid = document.getElementById('home-car-grid');
+            homeGrid.innerHTML = '';
+            
+            cars.forEach((car, index) => {
+                const originalIndex = cars.findIndex(c => c.id === car.id);
+                homeGrid.innerHTML += createCardHTML(car, originalIndex);
+            });
+        }
+        
+        // --- Render Fleet Page Grid ---
+        function renderFleetPage(carsToRender) {
+            const fleetGrid = document.getElementById('full-fleet-grid');
+            if(!fleetGrid) return;
+            fleetGrid.innerHTML = '';
+            carsToRender.forEach(car => {
+                const originalIndex = cars.findIndex(c => c.id === car.id);
+                fleetGrid.innerHTML += createCardHTML(car, originalIndex);
+            });
+        }
+
+        // --- Render Search Grid (Modal) ---
+        function renderSearchGrid(carsToRender) {
+            const grid = document.getElementById('car-grid');
+            grid.innerHTML = ''; 
+            if (carsToRender.length === 0) {
+                grid.innerHTML = '<p class="col-span-full text-center text-gray-500 text-[10px] md:text-sm font-bold py-12 md:py-20">No vehicles found matching your search.</p>';
+                return;
+            }
+
+            carsToRender.forEach(car => {
+                const originalIndex = cars.findIndex(c => c.id === car.id);
+                
+                const currentPrice = isUSD ? car.priceUsd : car.priceKsh;
+
+                const card = document.createElement('div');
+                card.className = `bg-gray-50 rounded-xl md:rounded-2xl p-3 md:p-5 flex flex-col items-center group cursor-pointer border border-gray-100 hover:border-brand-red/30 transition-colors`;
+                card.onclick = () => openModal(originalIndex);
+
+                card.innerHTML = `
+                    <div class="w-full text-left mb-1.5 md:mb-2">
+                        <p class="text-[8px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5 md:mb-1">${car.make}</p>
+                        <h3 class="font-bold text-gray-900 text-xs md:text-base leading-tight truncate">${car.title}</h3>
+                    </div>
+                    <div class="h-20 md:h-32 w-full flex items-center justify-center my-2 md:my-4">
+                        <img src="${car.cardImage}" alt="${car.title}" class="max-h-full max-w-full object-contain car-card-img drop-shadow-md">
+                    </div>
+                    <div class="w-full flex justify-between items-center mt-auto pt-2 md:pt-3 border-t border-gray-200">
+                        <p class="font-bold text-brand-red text-[10px] md:text-sm">${currentPrice}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- Search Logic ---
+        function applyFilters() {
+            const searchTerm = document.getElementById('car-search').value.toLowerCase();
+            const selectedBrand = document.getElementById('car-brand-filter').value;
+
+            let filteredCars = cars.filter(car => {
+                const matchesSearch = car.title.toLowerCase().includes(searchTerm) || car.make.toLowerCase().includes(searchTerm);
+                const matchesBrand = selectedBrand === "" || car.make === selectedBrand;
+                return matchesSearch && matchesBrand;
+            });
+            renderSearchGrid(filteredCars);
+            renderFleetPage(filteredCars);
+        }
+
+        function populateFilters() {
+            const brands = [...new Set(cars.map(car => car.make))].sort();
+            const modalSelect = document.getElementById('car-brand-filter');
+            const heroSelect = document.getElementById('hero-brand');
+
+            // Clear any hardcoded options in hero select to prevent duplicates
+            if(heroSelect) {
+                heroSelect.innerHTML = '<option value="">All Brands</option>';
+            }
+
+            brands.forEach(brand => {
+                // Add to Modal Select
+                const optionModal = document.createElement('option');
+                optionModal.value = brand; optionModal.textContent = brand;
+                if(modalSelect) modalSelect.appendChild(optionModal);
+
+                // Add to Hero Select
+                const optionHero = document.createElement('option');
+                optionHero.value = brand; optionHero.textContent = brand;
+                if(heroSelect) heroSelect.appendChild(optionHero);
+            });
+        }
+
+        function triggerHeroSearch() {
+            const heroSearchVal = document.getElementById('hero-search').value;
+            const heroBrandVal = document.getElementById('hero-brand').value;
+
+            openInventoryModal();
+            document.getElementById('car-search').value = heroSearchVal;
+            document.getElementById('car-brand-filter').value = heroBrandVal;
+            applyFilters();
+        }
+        
+        // --- Car Detail Modal Logic ---
+        let currentIndex = 0; let imgIndex = 0;
+        const modal = document.getElementById('carModal');
+        const modalImg = document.getElementById('modal-img');
+
+        function openModal(idx) {
+            currentIndex = idx; imgIndex = 0;
+            const car = cars[idx];
+            
+            document.getElementById('modal-title').innerText = car.title;
+            // Set price dynamically based on toggle state
+            document.getElementById('modal-price').innerText = isUSD ? car.priceUsd : car.priceKsh;
+            
+            document.getElementById('modal-desc').innerText = car.desc;
+            document.getElementById('spec-year').innerText = car.specs.year;
+            document.getElementById('spec-mileage').innerText = car.specs.mileage;
+            document.getElementById('spec-trans').innerText = car.specs.trans;
+            document.getElementById('spec-engine').innerText = car.specs.engine;
+            
+            const waNumber = "254729861689"; 
+            const message = encodeURIComponent(`Hi FAITHHAVIE, I am interested in purchasing the ${car.title}.`);
+            document.getElementById('whatsapp-btn').href = `https://wa.me/${waNumber}?text=${message}`;
+            
+            const thumbnailGallery = document.getElementById('thumbnail-gallery');
+            thumbnailGallery.innerHTML = '';
+            car.images.forEach((imgSrc, i) => {
+                const thumb = document.createElement('div');
+                thumb.className = `thumbnail-item w-8 h-6 md:w-14 md:h-10 rounded-md md:rounded-lg overflow-hidden cursor-pointer border-2 ${i === 0 ? 'border-brand-red opacity-100' : 'border-transparent opacity-50'}`;
+                thumb.onclick = () => selectImage(i);
+                thumb.innerHTML = `<img src="${imgSrc}" class="w-full h-full object-cover">`;
+                thumbnailGallery.appendChild(thumb);
+            });
+            
+            const feats = document.getElementById('modal-features');
+            feats.innerHTML = '';
+            car.features.forEach(f => {
+                feats.innerHTML += `<li class="flex items-center gap-1 md:gap-2"><i class="fas fa-check text-brand-red text-[8px] md:text-[10px]"></i> ${f}</li>`;
+            });
+            
+            updateImage();
+            modal.classList.remove('hidden');
+            document.getElementById('car-modal-content').classList.add('modal-content-enter');
+            updateBodyScroll(true);
+        }
+
+        function closeModal() {
+            document.getElementById('car-modal-content').classList.remove('modal-content-enter');
+            modal.classList.add('hidden');
+            // If we closed this modal, but the inventory modal is still underneath, keep scroll locked
+            updateBodyScroll(!document.getElementById('inventory-overlay').classList.contains('hidden'));
+        }
+
+        function changeSlide(dir) {
+            const car = cars[currentIndex];
+            imgIndex += dir;
+            if (imgIndex >= car.images.length) imgIndex = 0;
+            if (imgIndex < 0) imgIndex = car.images.length - 1;
+            updateImage();
+        }
+
+        function selectImage(index) {
+            imgIndex = index;
+            updateImage();
+        }
+
+        function updateImage() {
+            modalImg.style.opacity = '0';
+            setTimeout(() => {
+                modalImg.src = cars[currentIndex].images[imgIndex];
+                modalImg.style.opacity = '1';
+                
+                const thumbs = document.querySelectorAll('#thumbnail-gallery .thumbnail-item');
+                thumbs.forEach((thumb, idx) => {
+                    thumb.className = `thumbnail-item w-8 h-6 md:w-14 md:h-10 rounded-md md:rounded-lg overflow-hidden cursor-pointer border-2 ${idx === imgIndex ? 'border-brand-red opacity-100' : 'border-transparent opacity-50 hover:opacity-80'}`;
+                });
+            }, 150);
+        }
+
+        // --- Event Listeners ---
+        document.getElementById('car-search').addEventListener('keyup', applyFilters);
+        document.getElementById('car-brand-filter').addEventListener('change', applyFilters);
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                if (!modal.classList.contains('hidden')) { closeModal(); } 
+                else if (!document.getElementById('inventory-overlay').classList.contains('hidden')) { closeInventoryModal(); } 
+                else if (!document.getElementById('contact-overlay').classList.contains('hidden')) { closeContactModal(); }
+            }
+        });
+
+        // --- Init ---
+        document.addEventListener("DOMContentLoaded", () => {
+            renderHomeCars();
+            populateFilters();
+            
+            // GSAP Welcome Animation
+            document.body.style.overflow = "hidden"; 
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    document.body.style.overflow = "auto";
+                    document.getElementById("welcome-screen")?.remove(); 
+                }
+            });
+
+            tl.fromTo(".welcome-text", 
+                { opacity: 0, scale: 0.9, y: 20 },
+                { opacity: 1, scale: 1, y: 0, duration: 1, ease: "power3.out" }
+            )
+            .to(".welcome-text", { opacity: 0, scale: 1.05, duration: 0.5, delay: 0.5, ease: "power3.in" })
+            .to("#welcome-screen", { y: "-100%", duration: 0.8, ease: "power4.inOut" })
+            .fromTo("nav", { y: -100, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, "-=0.4")
+            .fromTo(".hero-anim", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2, ease: "power3.out" }, "-=0.4");
+        });
+    </script>
+</body>
+</html>
